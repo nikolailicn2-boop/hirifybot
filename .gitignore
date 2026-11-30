@@ -1,0 +1,20 @@
+# secrets: API keys / Telegram logins
+hirify_agent.json
+config.json
+*.session
+*.session-journal
+
+# runtime data
+hirify_agent.log*
+hirify_agent.pid
+hirify_state.json
+hirify_state.tmp
+hirify_jobs/
+hirify_jobs.csv
+hirify-jobs.csv
+job-alerts.csv
+shots/
+
+# python
+__pycache__/
+*.pyc

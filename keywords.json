@@ -1,0 +1,23 @@
+{
+  "strong": [
+    "we are hiring", "we're hiring", "hiring", "job opening", "job offer", "vacancy", "open position",
+    "looking for a", "we are looking for", "join our team", "apply now", "send your cv", "send your resume",
+    "вакансія", "вакансия", "шукаємо", "ищем", "запрошуємо на роботу", "приглашаем на работу"
+  ],
+  "medium": [
+    "developer", "engineer", "designer", "manager", "remote", "full-time", "part-time", "freelance",
+    "salary", "requirements", "responsibilities", "experience", "years of experience", "apply", "cv", "resume",
+    "position", "role", "contract", "relocation", "hr", "recruiter", "office", "hybrid", "junior", "middle", "senior",
+    "зарплата", "зп", "вимоги", "требования", "досвід", "опыт", "обов'язки", "обязанности", "віддалено", "удаленно",
+    "резюме", "графік", "график", "оплата", "робота", "работа"
+  ],
+  "regex": [
+    "\\$\\s?\\d[\\d,.]*\\s?(k|/h|/hr|per hour|/month|/mo)?",
+    "\\d[\\d\\s]*\\s?(usd|eur|грн|uah|руб)",
+    "\\b\\d\\+?\\s*(years?|yrs|років|лет|роки|года)\\b",
+    "#(job|jobs|vacancy|hiring|remote|вакансія|вакансия|робота|работа)\\b"
+  ],
+  "exclude": [
+    "looking for a job", "шукаю роботу", "ищу работу"
+  ]
+}

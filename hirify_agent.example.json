@@ -1,0 +1,21 @@
+{
+  "api_key": "PASTE-YOUR-HIRIFY-AGENT-KEY-HERE",
+  "feed_ids": "all",
+  "filters": {},
+  "poll_minutes": 15,
+  "per_page": 50,
+  "fetch_details": true,
+  "max_details_per_check": 30,
+  "include_keywords": [],
+  "exclude_keywords": [],
+  "keywords_in_description": true,
+  "locations": {
+    "include": [],
+    "exclude": [],
+    "work_format": [],
+    "allow_unknown": true
+  },
+  "vacancy_languages": [],
+  "toast": true,
+  "open_in_browser": false
+}
