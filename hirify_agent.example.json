@@ -102,6 +102,7 @@
   },
   "vacancy_languages": [],
   "exclude_travel": true,
+  "exclude_domains": ["mercor"],
   "allowed_languages": [
     "english"
   ],
@@ -125,6 +126,6 @@
     "game economy designer",
     "level designer",
     "narrative designer",
-    "systems designer"
+    "systems designer", "artist", "artists"
   ]
 }

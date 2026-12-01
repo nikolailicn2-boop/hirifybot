@@ -625,6 +625,12 @@ def check_once(api: Hirify, cfg: dict, state: dict, alert_existing: bool = False
         all_text = "\n".join([(detail or {}).get("description") or "", real_text])
         ok, why = matches_keywords(card, {"title": "", "company": "", "description": all_text} if deep else None, cfg)
         if ok:
+            from extra_sources import user_url_excluded
+            bad = user_url_excluded(links + [(real or {}).get("final_url") or ""],
+                                    (detail or {}).get("company") or (reveal or {}).get("company") or "", cfg)
+            if bad:
+                ok, why = False, f"excluded site/company ('{bad}')"
+        if ok:
             ok, why = check_text(all_text, real_text, cfg)
         if not ok:
             skip(card, why, state, url, links)

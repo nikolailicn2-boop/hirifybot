@@ -61,6 +61,17 @@ def user_title_excluded(title: str, cfg: dict) -> str | None:
                  if re.search(r"(?<![\w])" + re.escape(w.lower()) + r"(?![\w])", t)), None)
 
 
+def user_url_excluded(urls, company: str, cfg: dict) -> str | None:
+    """Sites/companies you never want, from "exclude_domains" (e.g. "mercor" blocks work.mercor.com and Mercor)."""
+    words = [w.lower() for w in cfg.get("exclude_domains") or []]
+    hosts = [urllib.parse.urlparse(u).netloc.lower() for u in urls if u and str(u).startswith("http")]
+    for w in words:
+        if any(re.search(r"(?:^|\.)" + re.escape(w) + r"(?:\.|$)", h.split(":")[0]) for h in hosts) \
+                or re.search(r"(?<![\w])" + re.escape(w) + r"(?![\w])", (company or "").lower()):
+            return w
+    return None
+
+
 TECH_TITLE = re.compile(r"software|developer|programmer|engineering|data scien|machine learning|\bml\b|\bai\b|"
                         r"devops|\bsre\b|backend|back-end|frontend|front-end|full[- ]?stack|dynamics 365|"
                         r"salesforce developer|\bcrm\b|\berp\b|architect", re.I)
@@ -417,8 +428,11 @@ def _process(j: dict, cfg: dict, state: dict, keys: set, hooks: dict) -> int:
         except Exception as e:
             log.warning("enrich %s: %s", j["id"], e)
         card["cities"] = j["locations"]
+    bad = user_url_excluded([j["url"], j["apply_url"]], j["company"], cfg)
+    if bad:
+        return _skip(j, f"excluded site/company ('{bad}')", hooks)
     allowed = {a.lower() for a in cfg.get("allowed_languages") or ["english"]}
-    other = [l for l in j.get("required_languages") or [] if l.lower() not in allowed]
+    other =[l for l in j.get("required_languages") or [] if l.lower() not in allowed]
     if other:
         return _skip(j, f"requires {', '.join(other).lower()} (board's 'Required languages')", hooks)
     key = dedupe_key(j["company"], j["title"])
@@ -438,7 +452,10 @@ def _process(j: dict, cfg: dict, state: dict, keys: set, hooks: dict) -> int:
         ext = read_job(j["apply_url"])
         if ext.get("description") and len(ext["description"]) > len(j["description"]) * 0.5:
             real = ext
-    text = "\n".join([j["description"], real.get("description") or ""])
+    bad = user_url_excluded([real.get("final_url") or ""], real.get("company") or "", cfg)
+    if bad:
+        return _skip(j, f"excluded site/company ('{bad}')", hooks)
+    text ="\n".join([j["description"], real.get("description") or ""])
     ok, why = hooks["check_text"](text, real.get("description") or j["description"], cfg)
     if not ok:
         return _skip(j, why, hooks)
