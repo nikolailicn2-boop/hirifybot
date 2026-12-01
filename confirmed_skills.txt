@@ -1,0 +1,15 @@
+## 17. Latest Explicit Skill Confirmations (override older assumptions)
+
+The candidate has explicitly confirmed the following as real, hands-on production experience.
+Employer attribution: BOTH Gualdev Inc and Nimi ("both com"). Incorporate them naturally into both
+employers' bullets and `tech` strings, the summary, and the skills sections when relevant to the job.
+Do not invent project names, customers, scale, or numerical results for them. Remove them from
+`unconfirmed_requirements` when they are confirmed here.
+
+- Java: production backend development.
+- Kotlin and Gradle: Kotlin services and JVM projects built and managed with Gradle (build and dependency tooling).
+- Test-Driven Development (TDD) on frontend and backend; functional and end-to-end testing (e.g. Playwright, Cypress, Jest).
+- Internationalization (i18n) and localization of web applications (e.g. react-i18next).
+- Web accessibility: WCAG, keyboard navigation, screen-reader support.
+- Vite (and Rspack-style modern bundlers), TanStack Query (React Query), Express/Fastify for Node.js,
+  npm/pnpm package management and resolving project dependency issues.

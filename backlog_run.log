@@ -1,0 +1,84 @@
+remoteok    100 listed ->   2 match
+remotive   skipped (its API allows ~4 calls/day; the watcher already uses them)
+wwr         614 listed -> 156 match
+himalayas   100 listed ->   2 match
+jobicy      100 listed ->  12 match
+arbeitnow   300 listed ->   7 match
+dou          25 listed ->   1 match
+djinni      100 listed ->  14 match
+remoteyeah  129 listed ->  16 match
+jobgether    25 listed ->   1 match
+
+211 matches saved to backlog_matches.csv (best first)
+  1. [68] wwr        Senior React Full-stack Developer @ Lemon.io
+  2. [66] remoteok   Senior Data Engineer @ Lemon.io
+  3. [50] wwr        Lead Solutions Architect - Generative AI (EMEA Emerging DNB) @ Databricks
+  4. [49] djinni     DevOps/Backend Engineer @ NearPrime
+  5. [47] wwr        Senior Software Engineer, Full Stack (80% backend) @ Postscript
+  6. [47] wwr        Senior Fullstack Engineer, Customer Context @ Postscript
+  7. [45] wwr        Senior Magento Developer @ Lemon.io
+  8. [45] remoteyeah Full Stack Engineer (Go and React) @ Miratech
+  9. [42] djinni     Data Engineer / Data Scientist @ Phoenixgame
+ 10. [39] wwr        Senior Fullstack Developer (React.js / Node.js) @ Proxify AB
+ 11. [38] wwr        Sr Software Development Engineer @ BeyondTrust
+ 12. [38] djinni     Іndustrial Automation Engineer / Full-Stack Developer (Python, React) — Sol
+ 13. [36] wwr        Staff Software Engineer, AI Engineering @ Tebra
+ 14. [35] wwr        Sr Staff Software Development Engineer @ BeyondTrust
+ 15. [35] wwr        Senior ML Engineer (R14284) @ Oportun
+ 16. [35] wwr        Senior Platform Security Engineer @ Discord
+ 17. [35] wwr        Staff DevOps Engineer @ Bloomreach
+ 18. [34] wwr        Backend Engineer (Python),AI Engineering: Agent Foundations @ GitLab
+ 19. [34] wwr        Senior Applied AI Engineer, Document Intelligence @ Vertican
+ 20. [32] wwr        Senior DevOps Engineer @ EPAM Systems
+ 21. [32] jobicy     Senior Machine Learning Engineer, LLM Inference Optimization @ Nebius
+ 22. [32] djinni     Senior Backend Engineer @ True Path Leads Inc
+ 23. [31] wwr        Backend Engineer, Developer & End-user Experience Platform @ Stripe
+ 24. [31] wwr        Principal Software Engineer, DevOps @ Legion
+ 25. [30] wwr        Senior Full-Stack Web Developer (.NET/C#/MongoDB/Angular/Redux) – AI-First,
+
+resume 1/15: Senior React Full-stack Developer @ Lemon.io
+  -> C:\Users\drc\Pictures\TelegramJobAlert\hirify_jobs\resumes\wwr-lemon-io-senior-react-full-stack-developer-8_Lemon_io\Nikola_Ilic_Lemon_io.pdf
+
+resume 2/15: Senior Data Engineer @ Lemon.io
+  -> C:\Users\drc\Pictures\TelegramJobAlert\hirify_jobs\resumes\remoteok-1138229_Lemon_io\Nikola_Ilic_Lemon_io.pdf
+
+resume 3/15: Lead Solutions Architect - Generative AI (EMEA Emerging DNB) @ Databricks
+  -> C:\Users\drc\Pictures\TelegramJobAlert\hirify_jobs\resumes\wwr-databricks-lead-solutions-architect-generative-ai-emea-emerging-dnb_Databricks\Nikola_Ilic_Databricks.pdf
+
+resume 4/15: DevOps/Backend Engineer @ NearPrime
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+resume 5/15: Senior Software Engineer, Full Stack (80% backend) @ Postscript
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+resume 6/15: Senior Fullstack Engineer, Customer Context @ Postscript
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+resume 7/15: Senior Magento Developer @ Lemon.io
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+resume 8/15: Full Stack Engineer (Go and React) @ Miratech
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+resume 9/15: Data Engineer / Data Scientist @ Phoenixgame
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+resume 10/15: Senior Fullstack Developer (React.js / Node.js) @ Proxify AB
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+resume 11/15: Sr Software Development Engineer @ BeyondTrust
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+resume 12/15: Іndustrial Automation Engineer / Full-Stack Developer (Python, React) — Solar and BESS @ Rayton
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+resume 13/15: Staff Software Engineer, AI Engineering @ Tebra
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+resume 14/15: Sr Staff Software Development Engineer @ BeyondTrust
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+resume 15/15: Senior ML Engineer (R14284) @ Oportun
+  failed: claude -p error: You've hit your 5-hour limit · resets 10pm (Europe/Belgrade)
+
+3 resumes created (20:00); paths are in backlog_matches.csv

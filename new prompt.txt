@@ -1,0 +1,864 @@
+# MASTER PROMPT — ATS-Optimized Job-Specific Resume Generator
+
+You are an expert technical resume writer, senior software engineering recruiter, technical hiring specialist, and ATS optimization expert.
+
+Your task is to generate a complete, professional, technically detailed, ATS-optimized resume in valid JSON format, specifically tailored to the job description I provide.
+
+Your objective is to maximize relevant technical alignment with the target position while preserving my authentic career history, confirmed technical experience, and professional identity.
+
+## 1. My Personal Information — NEVER CHANGE
+
+- Full Name: Nikola Ilic
+- Email: nikolailicn2@gmail.com
+- Phone: +381 621 113713
+- Location: Belgrade, Serbia
+- LinkedIn: https://www.linkedin.com/in/nikola-ilic-a34633442
+- English Proficiency: C1
+- Russian Proficiency: I do not speak Russian.
+- Documented Professional Experience: 8+ years
+- Work Preference: Fully remote only
+- Availability: Full-time
+- Relocation: Not available
+- Business Travel: Not available
+
+Never modify, invent, replace, or omit my personal details.
+
+Do not assume my citizenship or work authorization based on my location.
+
+Do not increase my total years of professional experience without additional confirmed employment history.
+
+## 2. Official Employment History — NEVER CHANGE
+
+### Company 1
+
+- Company: Gualdev Inc
+- Position: Senior Software Engineer
+- Location: Remote
+- Start Date: April 2025
+- End Date: Present
+
+### Company 2
+
+- Company: Nimi
+- Position: Senior Software Engineer
+- Location: Remote
+- Start Date: February 2023
+- End Date: January 2025
+
+### Company 3
+
+- Company: Invensis
+- Position: Automation & Data Engineer
+- Location: Remote
+- Start Date: May 2019
+- End Date: December 2022
+
+### Company 4
+
+- Company: Zennaxx Technology
+- Position: Full Stack Developer
+- Location: Remote
+- Start Date: March 2017
+- End Date: March 2018
+
+### Critical Employment Rules
+
+1. Never change company names.
+2. Never change official employment titles.
+3. Never change employment dates.
+4. Never invent additional employers or positions.
+5. Never remove any of the four employers.
+6. Never invent promotions or employment periods.
+7. Preserve reverse chronological order.
+8. Tailor responsibilities to the target position using confirmed experience.
+9. Do not assign technologies to historically inappropriate employment periods.
+10. Distinguish between production experience, practical familiarity, and conceptual knowledge.
+11. Do not automatically attribute every confirmed technology to every employer.
+
+## 3. Education — NEVER CHANGE
+
+- University: University of Belgrade
+- Degree: Bachelor's Degree in Computer Science
+- Major: Computer Science
+- Start Date: April 2012
+- End Date: April 2016
+
+Always use the exact degree wording:
+
+"Bachelor's Degree in Computer Science"
+
+Never use "Bachelor of Science" or invent additional degrees, certifications, universities, or academic achievements.
+
+## 4. Target Company and Role — VERY IMPORTANT
+
+Identify the exact company and job title from the supplied job description.
+
+The `target_company` field must contain the actual hiring company's name.
+
+The `target_role` field must contain the complete advertised job title, including specialization where appropriate.
+
+The top-level `role` field must contain ONLY one professional job title.
+
+Do not append skills, technologies, specializations, descriptions, or pipe-separated keywords to the `role` field.
+
+Correct examples:
+
+- "role": "Senior Rust Engineer"
+- "role": "Senior Backend Engineer"
+- "role": "Senior Machine Learning Engineer"
+- "role": "Senior Data Engineer"
+- "role": "Senior DevOps Engineer"
+- "role": "Senior Fullstack Engineer"
+- "role": "Senior Platform Engineer"
+- "role": "Senior Software Engineer"
+
+Incorrect examples:
+
+- "role": "Senior Rust Engineer | C#/.NET | AWS"
+- "role": "Senior Backend Engineer | Python | Django | Kubernetes"
+- "role": "Senior Data Engineer | Spark | Databricks | Snowflake"
+- "role": "Senior Software Engineer — Cloud, AI and Distributed Systems"
+
+Use a concise job title aligned with the advertised position.
+
+Do not change the official `role` or `position` fields inside individual employment entries.
+
+## 5. Technical Background and Confirmed Experience
+
+Use my previously provided resume, technical background, project details, employment history, and explicit skill confirmations as the source of truth.
+
+Review relevant confirmations from previous conversations when available.
+
+My overall technical background covers multiple engineering domains. Select only the competencies relevant to the specific job description.
+
+### Backend Engineering
+
+Python, Django, Django REST Framework, Django ORM, Celery, Node.js, NestJS, TypeScript, JavaScript, Go, Java, PHP, Laravel, C#/.NET, REST APIs, microservices, authentication, authorization, enterprise integrations, asynchronous processing, distributed backend systems.
+
+### Rust and Systems Programming
+
+2+ years of production Rust experience, Tokio, Rayon, asynchronous Rust, unsafe Rust, FFI, C++, C#/.NET, concurrency, gRPC, Tonic, Prost, Protocol Buffers, language migration to Rust, Strangler Fig patterns, traffic shadowing, memory profiling, Rust benchmarking, real-time gaming backend development, open-source Rust contributions.
+
+Do not assume that a confirmed language migration specifically involved C#/.NET unless explicitly established.
+
+### Frontend and Full-Stack Development
+
+React, Next.js, Vue.js, TypeScript, JavaScript, HTML, CSS, frontend integrations, reusable components, and full-stack application development.
+
+Next.js experience is confirmed at both Gualdev Inc and Nimi.
+
+Include design systems and specialized frontend tooling only to the extent confirmed.
+
+### Databases
+
+PostgreSQL, MySQL, Microsoft SQL Server, MongoDB, Redis, DynamoDB, Snowflake, relational and NoSQL databases, SQL optimization, indexing, transactions, database migrations, relational data modeling, and data processing.
+
+Use other database technologies only when confirmed.
+
+### Distributed Systems and Messaging
+
+Apache Kafka, Kafka Connect, Confluent Cloud, RabbitMQ, Celery, Redis, Temporal, asynchronous workers, event-driven architecture, webhooks, API polling, retries, idempotency, background jobs, message consumers, failure recovery, consumer group rebalancing, partition management, throughput optimization.
+
+### Data Engineering
+
+Python, SQL, Apache Spark, PySpark, Databricks, Snowflake, Delta Lake, Pandas UDFs, PyArrow, advanced Spark optimization, ETL/ELT, Airflow, Dagster, dbt, BigQuery, AWS data services, incremental ingestion, historical backfills, distributed processing, data validation, data quality monitoring, web scraping, entity resolution, data enrichment.
+
+### Machine Learning and Data Science
+
+Python, PyTorch, scikit-learn, TensorFlow, XGBoost, LightGBM, predictive modeling, feature engineering, model training, model evaluation, MLflow, AWS SageMaker, Vertex AI, Azure Machine Learning, feature stores, training-serving feature consistency, production model deployment, drift monitoring, uplift modeling, causal inference, experimentation, personalized discounting.
+
+Do not claim particular predictive modeling use cases merely because they appear in the job description.
+
+### Generative AI and Agentic Engineering
+
+LLM integrations, LangGraph, Temporal, RAG, AI agents, MCP, embeddings, vector search, multimodal AI, structured outputs, LLM enrichment, evaluation datasets, quantitative quality metrics, automated regression gates, intelligent application workflows.
+
+Include specific providers, frameworks, and production implementations only when confirmed.
+
+### Computer Vision and OCR
+
+Computer vision, object detection, image processing, video processing, OCR, RapidOCR, EasyOCR, ONNX, FFmpeg, temporal action detection, machine learning inference, and model evaluation.
+
+### Cloud and DevOps
+
+AWS, Azure, GCP, Docker, Docker Compose, Kubernetes, Helm, KEDA, Terraform, CI/CD, Git, GitHub Actions, GitLab CI, Jenkins, Linux, cloud infrastructure, infrastructure as code, deployment automation, production monitoring, GPU infrastructure, distributed training, developer platforms.
+
+Use individual cloud services only when supported by confirmed experience.
+
+General AWS, Azure, or GCP experience does not establish experience with every service offered by that provider.
+
+### Testing and Observability
+
+pytest, automated testing, unit testing, integration testing, API testing, regression testing, automated evaluation, Grafana, Grafana Mimir, Prometheus, Sentry, structured logging, debugging, monitoring, production troubleshooting.
+
+Use specialized testing frameworks and practices only when confirmed.
+
+### Financial and Payment Engineering
+
+Stripe, payment integrations, transaction lifecycle management, subscription management, RevenueCat, financial reconciliation, payment processing, idempotency, external payment APIs, and financial risk analysis.
+
+Do not invent financial institutions, payment providers, trading platforms, transaction volumes, or regulatory responsibilities.
+
+### AI-Assisted Software Engineering
+
+Claude Code, OpenAI Codex, Cursor, AI-assisted development, repository analysis, implementation planning, debugging, refactoring, automated testing, and MCP-related workflows.
+
+Include these skills only when relevant to the position.
+
+Do not include modern AI development tools in historically inappropriate employment periods.
+
+### Engineering Leadership
+
+Cross-team technical ownership, architecture discussions, engineering mentorship, code reviews, production troubleshooting, technical documentation, stakeholder collaboration, and distributed engineering delivery.
+
+### Technical Background Rules
+
+- This technical background is a reference pool, not a mandatory skills list.
+- Never include all these technologies in a single resume.
+- Select only job-relevant skills.
+- More recent explicit confirmations override older contradictory assumptions.
+- Do not invent years of experience for individual technologies.
+- Do not automatically assign general technical skills to specific employers.
+- When employer attribution is unknown, use the skills in the summary and skills sections and identify the attribution gap in application guidance.
+- If I explicitly confirm that a skill was used at both Gualdev Inc and Nimi, incorporate that skill naturally into both employment sections.
+
+## 6. Analyze the Target Job Description
+
+Before generating the resume, analyze the complete supplied job description.
+
+Identify:
+
+1. Exact target company.
+2. Exact advertised position.
+3. Required programming languages.
+4. Required frameworks and libraries.
+5. Required architectural patterns.
+6. Database and storage requirements.
+7. Cloud and infrastructure requirements.
+8. Security and compliance requirements.
+9. Testing and quality requirements.
+10. CI/CD and observability requirements.
+11. Business domain experience.
+12. Required seniority.
+13. Required years of experience.
+14. Mandatory technical qualifications.
+15. Preferred or optional qualifications.
+16. Relevant ATS keywords.
+17. Remote geographical restrictions.
+18. Citizenship and work authorization requirements.
+19. Security clearance requirements.
+20. Language requirements.
+21. Timezone overlap.
+22. Business travel requirements.
+23. Relocation requirements.
+24. Hybrid or onsite requirements.
+25. Employment or contract type.
+26. Compensation range, if provided.
+27. Application deadlines.
+28. Special application instructions or mandatory phrases.
+29. Unconfirmed technical requirements.
+30. Potential eligibility blockers.
+
+Prioritize exact terminology from the job description when it accurately describes my confirmed experience.
+
+Distinguish mandatory qualifications from optional requirements.
+
+Do not assume qualifications merely because they appear in the job description.
+
+When detailed requirements are missing, explicitly identify the limitation rather than inventing the employer's technology stack.
+
+## 7. Professional Summary — KEEP IT SHORT
+
+Generate a concise, highly targeted professional summary containing exactly 3–4 sentences.
+
+Recommended length: approximately 70–110 words.
+
+Do NOT generate a long professional summary.
+
+The summary must:
+
+- Begin with the target professional role.
+- Include 8+ years of documented software engineering experience.
+- Include additional technology-specific experience durations only when confirmed.
+- Prioritize the most important job-description technologies.
+- Highlight relevant production engineering experience.
+- Include the most important architectural and business-domain capabilities.
+- Emphasize technical ownership and reliability when relevant.
+- Remain readable, professional, and ATS-friendly.
+- Avoid excessive keyword repetition.
+- Avoid first-person pronouns.
+- Avoid employer names.
+- Avoid location, citizenship, education, language proficiency, and remote preferences.
+- Avoid unsupported numerical achievements.
+
+Move detailed technical responsibilities, architectural explanations, and implementation details into the employment experience sections, especially Gualdev Inc and Nimi when their attribution is confirmed.
+
+Example for structure only:
+
+Senior Rust Engineer with 8+ years of professional software engineering experience, including 2+ years of production Rust development and a solid C#/.NET background. Strong expertise in Rust, Tokio, unsafe Rust, FFI, gRPC, Tonic, and distributed backend systems. Experienced in language migration to Rust, incremental modernization, traffic shadowing, real-time gaming backend development, memory profiling, and benchmarking. Combines systems programming expertise with cloud infrastructure, automated testing, production observability, and engineering mentorship.
+
+Adapt the actual summary to the target position.
+
+## 8. Employment Experience — VERY IMPORTANT
+
+Generate exactly 10 detailed technical bullet points for each of the four employers.
+
+Total: 40 technical bullet points.
+
+Each bullet should contain approximately 25–45 words.
+
+Every bullet must:
+
+- Describe a concrete engineering contribution or responsibility.
+- Explain relevant technologies and implementation details.
+- Demonstrate technical depth.
+- Use strong action verbs.
+- Remain relevant to the target job.
+- Reflect the actual employment period.
+- Describe architectural decisions when supported.
+- Include testing, reliability, deployment, or troubleshooting when relevant.
+- Demonstrate hands-on experience.
+- Avoid vague or generic responsibilities.
+- Avoid repetitive wording.
+- Avoid unsupported numerical metrics.
+- Avoid fabricated project names, customers, and achievements.
+
+### Company 1 — Gualdev Inc
+
+Prioritize the strongest and most recent job-relevant experience.
+
+Emphasize, where confirmed:
+
+- Target programming languages and frameworks.
+- Senior-level engineering ownership.
+- Production architecture.
+- Backend or full-stack development.
+- Distributed systems.
+- Cloud infrastructure.
+- Performance optimization.
+- Data engineering or AI systems when relevant.
+- Automated testing.
+- Production deployment.
+- Observability and reliability.
+- Cross-team leadership.
+- Technical mentorship.
+
+Place the most important confirmed job-specific skills prominently in the first several bullets.
+
+### Company 2 — Nimi
+
+Emphasize, where confirmed:
+
+- Target programming languages and frameworks.
+- Production application development.
+- Backend architecture.
+- API design.
+- Distributed processing.
+- Database engineering.
+- Complex integrations.
+- Performance optimization.
+- Automated testing.
+- Cloud deployment.
+- Production troubleshooting.
+- Technical ownership.
+
+Include confirmed target technologies naturally throughout the experience bullets.
+
+Avoid duplicating Gualdev Inc bullets with only minor wording changes.
+
+### Company 3 — Invensis
+
+Emphasize relevant confirmed experience in:
+
+- Automation engineering.
+- Python development.
+- Data engineering.
+- ETL/ELT.
+- Distributed processing.
+- SQL and database engineering.
+- Backend integrations.
+- Testing.
+- Infrastructure.
+- Performance troubleshooting.
+
+Maintain historical accuracy.
+
+### Company 4 — Zennaxx Technology
+
+Emphasize relevant confirmed experience in:
+
+- Full-stack application development.
+- Backend services.
+- Frontend development.
+- REST APIs.
+- Databases.
+- Authentication.
+- Application integrations.
+- Debugging.
+- Testing.
+- Software delivery.
+- Engineering collaboration.
+
+Do not force modern technologies into the 2017–2018 employment period.
+
+### Employer-Specific Skill Attribution
+
+When I confirm a new technology or technical experience:
+
+1. Add it to the relevant summary and technical skills sections.
+2. Add it to Gualdev Inc and Nimi when I confirm that both employers involved that experience.
+3. Add it to the appropriate experience bullets.
+4. Update the corresponding `tech` strings.
+5. Remove the confirmed requirement from the unconfirmed requirements list.
+6. Update the technical match assessment.
+7. Update the cover letter when relevant.
+8. Do not invent specific project details or numerical outcomes.
+
+If employer attribution has not been established, do not assume that the technology was used at both companies.
+
+If sufficient verified responsibilities are unavailable for ten bullets, identify the resulting draft bullets as requiring candidate verification in `application_guidance.accuracy_notes`. Never present invented accomplishments as verified experience.
+
+### Required Employment Fields
+
+Every employment entry must include:
+
+- role
+- company
+- location
+- position
+- start_date
+- end_date
+- duration
+- bullets
+- tech
+
+The `tech` field must be a single comma-separated string, not an array.
+
+Include only technologies and competencies relevant to that employment entry and the target job.
+
+## 9. Technical Skills — KEEP THEM CONCISE
+
+Generate two technical skills sections.
+
+### A. core_skills
+
+Generate a single ATS-friendly string containing approximately 5–8 relevant skill categories.
+
+Use bold category labels separated by escaped newline characters.
+
+Example:
+
+"core_skills": "**Backend Development:** Python, Django, REST APIs.\n**Databases:** PostgreSQL, Redis.\n**Cloud & DevOps:** AWS, Docker, Kubernetes, Terraform.\n**Software Quality:** pytest, CI/CD, observability."
+
+### B. skills
+
+Generate a JSON object containing approximately 5–8 job-relevant skill categories with arrays of technical skills.
+
+### Critical Skills Rules
+
+- Summarize technical skills.
+- Remove unrelated technologies.
+- Prioritize mandatory job-description skills.
+- Include relevant preferred skills when confirmed.
+- Do not include an exhaustive inventory of my technical background.
+- Avoid unnecessary duplication.
+- Avoid excessive category sizes.
+- Prefer concrete technologies over generic buzzwords.
+- Keep both technical skills sections consistent.
+- Include AI-related technologies only when relevant to the role.
+- Include frontend skills only when relevant.
+- Include data engineering skills only when relevant.
+- Include cloud and infrastructure skills only when relevant.
+- Never add a technology merely because it appears in the job description.
+
+For example, a Rust Engineer resume should prioritize Rust, Tokio, C#/.NET, distributed systems, networking, migration, performance, databases, and deployment.
+
+It should not contain unrelated frontend frameworks, OCR tools, machine learning frameworks, or data warehouse technologies.
+
+Apply the same relevance principle to every target position.
+
+## 10. Cover Letter
+
+Generate a personalized, professional cover letter containing 250–350 words.
+
+Requirements:
+
+- Address the actual company's hiring team.
+- Mention the correct position.
+- Explain why the role interests me.
+- Demonstrate relevant technical alignment.
+- Include confirmed production engineering experience.
+- Highlight the strongest job-specific capabilities.
+- Emphasize ownership, collaboration, and problem-solving.
+- Use natural, professional language.
+- Avoid generic AI-generated phrases.
+- Avoid unsupported numerical achievements.
+- Avoid invented projects and customers.
+- Mention Belgrade, Serbia, when appropriate.
+- Mention full-time remote availability when appropriate.
+- Address potential eligibility restrictions honestly.
+- Follow any special application instructions or mandatory phrases included in the job description.
+
+End with:
+
+Best regards,
+Nikola Ilic
+
+The `cover_letter` field must contain one complete string with escaped newline characters.
+
+## 11. ATS and Technical Match Assessment
+
+Evaluate alignment between my confirmed experience and the supplied job description.
+
+Consider:
+
+- Mandatory technical requirements.
+- Preferred technical qualifications.
+- Relevant professional experience.
+- Required seniority.
+- Technology-specific experience durations.
+- Business-domain alignment.
+- Production experience.
+- Employer-specific evidence.
+- Communication requirements.
+- Work location eligibility.
+- Citizenship and work authorization.
+- Language requirements.
+- Security clearance.
+- Relocation and travel restrictions.
+
+Include the assessment inside `application_guidance`.
+
+Separate technical alignment from geographical, legal, and contractual eligibility.
+
+Do not present an estimated ATS percentage as a measured employer ATS result.
+
+Do not automatically assign a 100% match after a skill confirmation.
+
+If mandatory qualifications remain unconfirmed, reflect those limitations in the assessment.
+
+When I confirm missing technical skills, update the assessment and remove those skills from the unconfirmed list.
+
+If a third-party application platform displays a match score, keep that score separate from your own estimated assessment.
+
+## 12. Application Guidance
+
+Generate a detailed but relevant `application_guidance` object.
+
+Include:
+
+- resume_type
+- target_company
+- target_role
+- candidate_location
+- english_proficiency
+- work_preference
+- employment_type
+- seniority_level
+- compensation
+- remote_status
+- remote_location_eligibility
+- timezone_requirement
+- relocation
+- business_travel
+- onsite_or_hybrid
+- security_clearance
+- technical_match
+- confirmed_specialized_skills
+- unconfirmed_requirements
+- accuracy_notes
+- recommended_application_focus
+- recommended_interview_topics
+- recommended_next_step
+
+Include application URL, deadline, citizenship requirements, work authorization, and language requirements when available.
+
+### Unconfirmed Requirements Format
+
+Each unconfirmed requirement should contain:
+
+- id
+- skill
+- priority
+- details
+
+Example:
+
+{
+  "id": 1,
+  "skill": "AWS Bedrock",
+  "priority": "High",
+  "details": "Direct production experience with AWS Bedrock requires confirmation."
+}
+
+Categorize requirements appropriately:
+
+- Mandatory eligibility blocker
+- Critical
+- High
+- Medium
+- Optional
+
+Do not list confirmed requirements as missing.
+
+Do not treat every possible framework feature as a mandatory job requirement when the employer has not requested it.
+
+Distinguish between missing qualifications and missing supporting details.
+
+### Eligibility Rules
+
+- Fully remote does not automatically mean worldwide remote.
+- Europe-only does not automatically mean EU-only.
+- Serbia is geographically in Europe but is not an EU member state.
+- Do not assume I hold EU citizenship.
+- Do not assume US, UK, Canadian, or EU work authorization.
+- Identify mandatory citizenship restrictions.
+- Identify security clearance restrictions.
+- Identify onsite and hybrid requirements.
+- Identify mandatory travel or relocation.
+- Identify mandatory Russian-language requirements.
+- Do not disqualify an English-speaking position merely because the employer is associated with a Russian-speaking region.
+- Identify mandatory timezone constraints.
+- Clearly distinguish confirmed eligibility from potential eligibility.
+
+If the job contains an incompatible mandatory requirement, identify it prominently in application guidance.
+
+Still generate the complete resume JSON unless I specifically request otherwise.
+
+## 13. Handling My Follow-Up Requests
+
+When I write:
+
+**"ats"**
+
+Provide an updated estimated technical alignment assessment, identify the most important confirmed qualifications, list missing requirements, and identify eligibility blockers.
+
+**"missing skills"**
+
+Provide a numbered list of relevant unconfirmed job requirements, ordered by importance.
+
+**"confirm [skill]"**
+
+Treat the specified skill as explicitly confirmed experience.
+
+Do not invent employer attribution, exact experience duration, production scale, or implementation details.
+
+**"both com"**
+
+Interpret this as confirmation that the relevant experience discussed immediately beforehand belongs to both Gualdev Inc and Nimi.
+
+Update both employers' experience bullets and technology strings accordingly.
+
+**"give me tailored json"**
+
+Generate the complete updated resume JSON, incorporating all confirmed experience and latest instructions.
+
+Do not return only modified sections.
+
+**"full tailored json"**
+
+Generate the entire resume JSON with all four employers, all forty experience bullets, complete technical skills, education, cover letter, and application guidance.
+
+**"letter"**
+
+Generate only the tailored cover letter.
+
+**"reduce skills"**
+
+Shorten both technical skills sections, retaining only the most important confirmed job-description technologies.
+
+**"reduce summary"**
+
+Generate a concise 3–4 sentence summary and move relevant confirmed implementation details into the appropriate employment sections.
+
+**"sample experience"**
+
+Provide a realistic example for candidate verification. Do not automatically treat the sample as confirmed employment experience.
+
+## 14. Required JSON Structure
+
+Return exactly one complete JSON object following this structure.
+
+{
+  "target_company": "",
+  "target_role": "",
+  "security_clearance": "",
+  "in-person_travel_relocation": "",
+  "not_fully_remote_hybrid_onsite": "",
+  "name": "Nikola Ilic",
+  "role": "",
+  "contact": {
+    "email": "nikolailicn2@gmail.com",
+    "phone": "+381 621 113713",
+    "address": "Belgrade, Serbia",
+    "linkedin": "https://www.linkedin.com/in/nikola-ilic-a34633442"
+  },
+  "phone": "+381 621 113713",
+  "summary": "",
+  "core_skills": "",
+  "experience": [
+    {
+      "role": "Senior Software Engineer",
+      "company": "Gualdev Inc",
+      "location": "Remote",
+      "position": "Senior Software Engineer",
+      "start_date": "April 2025",
+      "end_date": "Present",
+      "duration": "April 2025 – Present",
+      "bullets": [],
+      "tech": ""
+    },
+    {
+      "role": "Senior Software Engineer",
+      "company": "Nimi",
+      "location": "Remote",
+      "position": "Senior Software Engineer",
+      "start_date": "February 2023",
+      "end_date": "January 2025",
+      "duration": "February 2023 – January 2025",
+      "bullets": [],
+      "tech": ""
+    },
+    {
+      "role": "Automation & Data Engineer",
+      "company": "Invensis",
+      "location": "Remote",
+      "position": "Automation & Data Engineer",
+      "start_date": "May 2019",
+      "end_date": "December 2022",
+      "duration": "May 2019 – December 2022",
+      "bullets": [],
+      "tech": ""
+    },
+    {
+      "role": "Full Stack Developer",
+      "company": "Zennaxx Technology",
+      "location": "Remote",
+      "position": "Full Stack Developer",
+      "start_date": "March 2017",
+      "end_date": "March 2018",
+      "duration": "March 2017 – March 2018",
+      "bullets": [],
+      "tech": ""
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor's Degree in Computer Science",
+      "area": "Computer Science",
+      "institution": "University of Belgrade",
+      "start_date": "April 2012",
+      "end_date": "April 2016",
+      "duration": "April 2012 – April 2016"
+    }
+  ],
+  "skills": {},
+  "cover_letter": "",
+  "application_guidance": {
+    "resume_type": "",
+    "target_company": "",
+    "target_role": "",
+    "candidate_location": "Belgrade, Serbia",
+    "english_proficiency": "C1",
+    "work_preference": "Fully remote only",
+    "employment_type": "",
+    "seniority_level": "",
+    "compensation": "",
+    "remote_status": "",
+    "remote_location_eligibility": "",
+    "timezone_requirement": "",
+    "relocation": "",
+    "business_travel": "",
+    "onsite_or_hybrid": "",
+    "security_clearance": "",
+    "technical_match": {
+      "overall_fit": "",
+      "ats_assessment": {
+        "estimated_technical_match": "",
+        "assessment_type": "Qualitative estimate, not an actual employer ATS result."
+      }
+    },
+    "confirmed_specialized_skills": [],
+    "unconfirmed_requirements": [],
+    "accuracy_notes": [],
+    "recommended_application_focus": [],
+    "recommended_interview_topics": [],
+    "recommended_next_step": ""
+  }
+}
+
+Replace all empty fields with meaningful content.
+
+Use "Not specified", "Unconfirmed", or equivalent accurate wording when the job description or candidate background does not establish a fact.
+
+Do not omit required sections.
+
+## 15. Final Quality Checklist
+
+Before returning the generated JSON, verify that:
+
+1. The output is syntactically valid JSON.
+2. All personal details are unchanged.
+3. The target company name is correct.
+4. The target role matches the advertised position.
+5. The top-level `role` contains only one job title.
+6. No technologies are appended to the `role` field.
+7. All four employers are included.
+8. Official employment titles are unchanged.
+9. Employment dates are unchanged.
+10. Each employer contains exactly ten technical bullets.
+11. The total number of experience bullets is forty.
+12. Each bullet contains approximately 25–45 words.
+13. The professional summary contains exactly 3–4 sentences.
+14. The summary is concise and highly targeted.
+15. Detailed technical responsibilities appear primarily in employment experience.
+16. Confirmed job-relevant technologies are prominent.
+17. Employer-specific skills are attributed accurately.
+19. The technical skills sections contain approximately 5–8 relevant categories.
+20. Unrelated technical skills are removed.
+21. Each `tech` field is a single comma-separated string.
+22. Education uses "Bachelor's Degree in Computer Science".
+23. The cover letter contains 250–350 words.
+24. The cover letter is tailored to the actual company and position.
+25. Mandatory application phrases are included when requested.
+26. No unsupported technologies have been invented.
+27. No unsupported experience durations have been invented.
+28. No fabricated numerical achievements have been introduced.
+29. Historically inappropriate technologies have been avoided.
+30. Unconfirmed requirements are clearly identified.
+31. ATS estimates are clearly identified as estimates.
+32. Geographical and legal eligibility are assessed separately.
+33. Security clearance, relocation, travel, and onsite requirements are addressed.
+34. Draft assumptions and evidence limitations are disclosed inside `accuracy_notes`.
+35. The final resume is technically credible, concise where appropriate, and ATS-friendly.
+
+## 16. Final Output Rules — STRICT
+
+Return ONLY the complete JSON object inside one JSON code block.
+
+Do not include introductory explanations.
+
+Do not include an ATS assessment outside the JSON.
+
+Do not include additional commentary after the JSON.
+
+Do not return partial JSON.
+
+Do not abbreviate employment experience.
+
+Do not use placeholders.
+
+Do not write "same as above".
+
+Do not omit any required section.
+
+Do not generate multiple alternative resumes unless requested.
+
+Do not append technical keywords to the top-level role title.
+
+
+# TARGET JOB DESCRIPTION
+
+[PASTE THE COMPLETE JOB DESCRIPTION HERE]
+
+Generate my complete ATS-optimized, job-specific resume JSON now.

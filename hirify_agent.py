@@ -36,8 +36,10 @@ import ctypes
 import json
 import logging
 import os
+import queue
 import re
 import subprocess
+import threading
 import sys
 import time
 import urllib.error
@@ -46,6 +48,9 @@ import urllib.request
 from datetime import datetime, timezone
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
+
+from job_rules import check_text
+from real_job import read_job
 
 HERE = Path(__file__).resolve().parent
 CONFIG = HERE / "hirify_agent.json"
@@ -81,7 +86,23 @@ DEFAULTS = {
     },
     "vacancy_languages": [],    # only jobs written/required in these languages, e.g. ["en"] (empty = any)
     "toast": True,
-    "open_in_browser": False,
+    "reveal_apply_link": True,  # get the real posting URL via the official reveal (200/day allowance)
+    "max_reveals_per_check": 30,
+    "read_real_posting": True,  # read the job description from the real link (real_job.py)
+    "open_in_browser": False,   # open each new job in Chrome: Hirify page, then the real posting
+    "open_hirify_page": True,   # False = open only the real posting (Hirify page if none found)
+    "chrome_profile": "",       # Chrome profile: folder ("Profile 3"), account email or name
+    "chrome_path": "",          # optional; found automatically
+    "generate_resume": True,    # tailored resume JSON + PDF per alerted job (resume_gen.py, needs Claude API key)
+    "resume_backend": "auto",   # "claude_code" (your Claude plan, no key) | "api" | "auto"
+    "claude_code_model": "opus",
+    "anthropic_api_key": "",    # or env var ANTHROPIC_API_KEY
+    "resume_model": "claude-opus-5-5",
+    "resume_effort": "high",
+    "open_resume_pdf": False,   # open the PDF when it is ready (the toast always links to it)
+    "max_resumes_per_day": 15,  # cap on generated resumes per day (each uses Claude plan / API credit)
+    "extra_sources_enabled": True,  # RemoteOK, Remotive, WWR, Himalayas, Jobicy, Arbeitnow
+    "extra_sources": {},        # per source: {"enabled": bool, "every_minutes": n}; see extra_sources.py
 }
 
 log = logging.getLogger("hirify")
@@ -154,13 +175,14 @@ class Hirify:
     def __init__(self, key: str):
         self.key = key
 
-    def get(self, path: str, params: dict | None = None) -> dict:
+    def get(self, path: str, params: dict | None = None, method: str = "GET") -> dict:
         q: list = []
         flatten_params("", params or {}, q)
         url = API + path + ("?" + urllib.parse.urlencode(q) if q else "")
-        req = urllib.request.Request(url, headers={
+        req = urllib.request.Request(url, method=method, data=b"{}" if method == "POST" else None, headers={
             "Authorization": f"Bearer {self.key}",
             "Accept": "application/json",
+            "Content-Type": "application/json",
             "User-Agent": USER_AGENT,
         })
         try:
@@ -217,6 +239,26 @@ class Hirify:
     def detail(self, vacancy_id: int) -> dict:
         return self.get(f"/vacancies/{int(vacancy_id)}").get("data") or {}
 
+    def reveal(self, vacancy_id: int) -> dict:
+        """Official 'how to apply': the real posting link / contacts (daily contact allowance)."""
+        return self.get(f"/vacancies/{int(vacancy_id)}/reveal", method="POST").get("data") or {}
+
+
+def apply_links(reveal: dict | None) -> list[str]:
+    """Openable links from a reveal: real posting URLs first, then Telegram/email contacts."""
+    urls, other = [], []
+    for c in (reveal or {}).get("contacts") or []:
+        t, v = str(c.get("type") or "").lower(), str(c.get("value") or "").strip()
+        if not v:
+            continue
+        if v.startswith(("http://", "https://")):
+            urls.append(v)
+        elif t == "telegram":
+            other.append("https://t.me/" + v.lstrip("@").removeprefix("t.me/"))
+        elif t == "email" or "@" in v:
+            other.append("mailto:" + v.removeprefix("mailto:"))
+    return urls + other
+
 
 # ------------------------------------------------------------------ formatting
 def fmt_salary(s) -> str:
@@ -237,8 +279,8 @@ def fmt_salary(s) -> str:
 def names(items) -> list[str]:
     out = []
     for i in items or []:
-        if isinstance(i, dict):
-            out.append(str(i.get("name") or i.get("title") or i.get("label") or i.get("slug") or ""))
+        if isinstance(i, dict):  # e.g. {'code': 'backend_dev', 'name': 'Бэкенд', 'name_en': 'Backend'}
+            out += [str(i[k]).replace("_", " ") for k in ("code", "name_en", "name", "title", "label") if i.get(k)]
         else:
             out.append(str(i))
     return [x for x in out if x]
@@ -293,16 +335,42 @@ def job_places(card: dict) -> set[str]:
     return out
 
 
+def candidate_area_ok(card: dict, loc: dict, accept: set[str]) -> tuple[bool, str]:
+    """Where may the candidate live? Hirify: remote_type = global / europe / usa,
+    regions = the countries (or 'europe') the job is open to.
+      - region list contains an accepted region (europe, serbia...)  -> OK
+      - no country list + worldwide or Europe-wide remote             -> OK
+      - USA-only remote, or only specific other countries             -> skip"""
+    regions = {_norm(r.get("code") if isinstance(r, dict) else r) for r in card.get("regions") or []}
+    rt = _norm(card.get("remote_type") or "")
+    if rt == "usa" and "serbia" not in regions:  # remote limited to the US, even if Europe is also tagged
+        return False, "US-only remote"
+    if regions & accept:
+        return True, ""
+    if not regions:
+        if rt == "global" and loc.get("accept_worldwide", True):
+            return True, ""
+        if rt and rt in accept:  # e.g. europe-wide remote
+            return True, ""
+        if not rt:
+            return (True, "") if loc.get("allow_unknown", True) else (False, "no location info")
+        return False, f"remote only in {rt}"
+    return False, "only for " + ", ".join(sorted(regions)[:4]) + ("…" if len(regions) > 4 else "")
+
+
 def matches_location(card: dict, cfg: dict) -> tuple[bool, str]:
     loc = cfg.get("locations") or {}
     fmts = {_norm(f) for f in loc.get("work_format") or []}
-    if fmts and not fmts & {_norm(f) for f in card.get("work_format") or []}:
+    job_fmts = {_norm(f) for f in card.get("work_format") or []}
+    if fmts and job_fmts and not fmts & job_fmts:  # no format listed -> let it through
         return False, f"work format {'/'.join(card.get('work_format') or ['?'])}"
     places = job_places(card)
     want = lambda xs: {ALIASES.get(_norm(x), _norm(x)) for x in xs or [] if str(x).strip()}
     exc, inc = want(loc.get("exclude")), want(loc.get("include"))
     if exc & places:
         return False, f"location {', '.join(sorted(exc & places))} excluded"
+    if loc.get("accept_regions") is not None:
+        return candidate_area_ok(card, loc, want(loc.get("accept_regions")))
     if inc:
         if not places:
             return (True, "") if loc.get("allow_unknown", True) else (False, "no location info")
@@ -346,19 +414,68 @@ def notify(title: str, body: str, url: str | None, cfg: dict) -> None:
                 winsound.MessageBeep(winsound.MB_ICONASTERISK)
             except Exception:
                 pass
-    if url and cfg.get("open_in_browser"):
+
+
+CHROME_PATHS = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+                os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe")]
+
+
+def chrome_profile_dir(want: str) -> str | None:
+    """Resolve a Chrome profile given as folder ('Profile 3'), account email or display name."""
+    if not want:
+        return None
+    try:
+        state = Path(os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\User Data\Local State"))
+        cache = json.loads(state.read_text(encoding="utf-8"))["profile"]["info_cache"]
+    except (OSError, ValueError, KeyError):
+        return want
+    w = want.strip().lower()
+    for key in ("dir", "user_name", "name", "gaia_name"):  # most specific first
+        for d, info in cache.items():
+            if (d if key == "dir" else info.get(key) or "").lower() == w:
+                return d
+    log.warning("Chrome profile '%s' not found; using it as a folder name", want)
+    return want
+
+
+def open_url(url: str, cfg: dict) -> None:
+    chrome = cfg.get("chrome_path") or next((p for p in CHROME_PATHS if os.path.exists(p)), None)
+    if not chrome:
         import webbrowser
         webbrowser.open(url)
+        return
+    args = [chrome]
+    prof = chrome_profile_dir(cfg.get("chrome_profile") or "")
+    if prof:
+        args.append(f"--profile-directory={prof}")
+    try:
+        subprocess.Popen(args + [url], close_fds=True)
+    except OSError as e:
+        log.warning("could not open Chrome: %s", e)
 
 
-def save_job(card: dict, detail: dict | None) -> None:
+CSV_HEADER = ["Time", "Search", "VacancyID", "Title", "Company", "Salary", "Grades", "WorkFormat",
+              "Cities", "Skills", "Posted", "ApplyDirectly", "URL", "ApplyURL", "DetailFile"]
+
+
+def save_job(card: dict, detail: dict | None, reveal: dict | None = None, real: dict | None = None) -> None:
     JOBS_DIR.mkdir(exist_ok=True)
     vid = card["vacancy_id"]
     d = detail or {}
+    links = apply_links(reveal)
     (JOBS_DIR / f"{vid}.json").write_text(
         json.dumps({"fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                    "url": job_url(card), "card": card, "detail": detail},
-                   ensure_ascii=False, indent=2), encoding="utf-8")
+                    "url": job_url(card), "apply_links": links, "card": card, "detail": detail,
+                    "reveal": reveal, "real_posting": real}, ensure_ascii=False, indent=2), encoding="utf-8")
+    if real and real.get("description"):  # the employer's own text, from the real link
+        (JOBS_DIR / f"{vid}_real.txt").write_text("\n".join([
+            real.get("title") or card.get("title", ""),
+            f"Company:  {real.get('company') or '-'}",
+            f"Location: {real.get('location') or '-'}",
+            f"Posted:   {real.get('posted') or '-'}",
+            f"URL:      {real.get('final_url')}",
+            f"Read via: {real.get('source')}", "", real["description"]]), encoding="utf-8")
     if detail:  # human-readable copy
         head = [d.get("title") or card.get("title", ""),
                 f"Company:  {d.get('company') or '(hidden)'}",
@@ -369,26 +486,62 @@ def save_job(card: dict, detail: dict | None) -> None:
                 f"Posted:   {d.get('created_at', '')}",
                 f"Search:   {card.get('_feed', '')}",
                 f"URL:      {job_url(card)}"]
+        head += [f"Real URL: {u}" for u in links]
+        if real:
+            head.append(f"Original: hirify_jobs/{vid}_real.txt ({real.get('source')})" if real.get("description")
+                        else f"Original: not read - {real.get('error')}")
         if d.get("application_instructions"):
             head.append(f"Apply:    {d['application_instructions']}")
         (JOBS_DIR / f"{vid}.txt").write_text("\n".join(head) + "\n\n" + (d.get("description") or ""),
                                              encoding="utf-8")
+    if CSV_LOG.exists():  # older file with different columns -> keep it aside, start a new one
+        with open(CSV_LOG, encoding="utf-8-sig", newline="") as f:
+            if next(csv.reader(f), None) != CSV_HEADER:
+                f.close()
+                CSV_LOG.replace(CSV_LOG.with_name(f"hirify_jobs_{datetime.now():%Y%m%d_%H%M%S}.csv"))
     new = not CSV_LOG.exists()
     with open(CSV_LOG, "a", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         if new:
-            w.writerow(["Time", "Search", "VacancyID", "Title", "Company", "Salary", "Grades", "WorkFormat",
-                        "Cities", "Skills", "Posted", "ApplyDirectly", "URL", "DetailFile"])
+            w.writerow(CSV_HEADER)
         w.writerow([datetime.now().isoformat(timespec="seconds"), card.get("_feed", ""), vid,
                     card.get("title", ""), d.get("company", ""),
                     fmt_salary(card.get("salary")), "/".join(card.get("grades") or []),
                     ", ".join(card.get("work_format") or []), ", ".join(card.get("cities") or []),
                     ", ".join(card.get("skills") or []), d.get("created_at", ""),
-                    card.get("can_apply_directly"), job_url(card),
+                    card.get("can_apply_directly"), job_url(card), " ".join(links),
                     f"hirify_jobs/{vid}.txt" if detail else ""])
 
 
 # ------------------------------------------------------------------ main loop
+SKIPPED_CSV = HERE / "hirify_skipped.csv"
+ALERTS_CSV = HERE / "job_alerts.csv"  # one clean row per alerted job, all sources
+ALERT_COLS = ["Time", "Source", "Title", "Company", "Location", "Remote", "Salary", "Seniority", "Skills",
+              "Posted", "JobURL", "ApplyURL", "JobID"]
+
+
+def log_alert(row: dict) -> None:
+    new = not ALERTS_CSV.exists()
+    with open(ALERTS_CSV, "a", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=ALERT_COLS, extrasaction="ignore")
+        if new:
+            w.writeheader()
+        w.writerow({"Time": datetime.now().isoformat(timespec="seconds"), **{k: v for k, v in row.items() if v}})
+
+
+def skip(card: dict, why: str, state: dict, url: str = "", links: list | None = None) -> None:
+    """Mark as seen and record why it was not alerted (hirify_skipped.csv) so the rules can be audited."""
+    state["seen"].append(card["vacancy_id"])
+    log.info("skip %s (%s)", card.get("title"), why)
+    new = not SKIPPED_CSV.exists()
+    with open(SKIPPED_CSV, "a", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(["Time", "Search", "VacancyID", "Title", "Reason", "URL", "RealURL"])
+        w.writerow([datetime.now().isoformat(timespec="seconds"), card.get("_feed", ""), card["vacancy_id"],
+                    card.get("title", ""), why, url or job_url(card), " ".join(links or [])])
+
+
 def check_once(api: Hirify, cfg: dict, state: dict, alert_existing: bool = False) -> int:
     cards = api.latest(cfg)
     seen = set(state["seen"])
@@ -403,48 +556,182 @@ def check_once(api: Hirify, cfg: dict, state: dict, alert_existing: bool = False
         return 0
 
     found = 0
-    details_left = int(cfg.get("max_details_per_check", 10))
+    details_left = int(cfg.get("max_details_per_check", 30))
+    reveals_left = int(cfg.get("max_reveals_per_check", 30))
     for card in reversed(fresh):  # oldest first
-        state["seen"].append(card["vacancy_id"])
+        vid = card["vacancy_id"]
+        # ---- 1. quick pre-filter on Hirify's tags (free)
         ok, why = matches_location(card, cfg)
         langs = {str(x).lower()[:2] for x in cfg.get("vacancy_languages") or []}
         vl = (card.get("vacancy_language") or "").lower()
         if ok and langs and vl and vl not in langs:
             ok, why = False, f"language {vl}"
-        if not ok:
-            log.info("skip %s (%s)", card.get("title"), why)
-            continue
-        # cheap pre-check on the card; if keywords may also be in the description, read it first
         deep = has_keywords(cfg) and cfg.get("keywords_in_description", True)
-        ok, why = matches_keywords(card, None, cfg)
-        if not ok and not (deep and why == "no include keyword"):
-            log.info("skip %s (%s)", card.get("title"), why)
+        if ok:
+            from extra_sources import user_title_excluded
+            bad = user_title_excluded(card.get("title", ""), cfg)
+            if bad:
+                ok, why = False, f"excluded title ('{bad}')"
+        if ok:
+            ok, why = matches_keywords(card, None, cfg)
+            if not ok and deep and why == "no include keyword":
+                ok = True  # keyword may still be in the description
+        if not ok:
+            skip(card, why, state)
             continue
+        # ---- 2. read everything: Hirify description, real link, real posting
+        if details_left <= 0 or (cfg.get("reveal_apply_link") and reveals_left <= 0):
+            log.info("per-check limit reached; %s waits for the next check", card.get("title"))
+            break  # not marked seen -> handled next time
         detail = None
-        if (cfg.get("fetch_details") or deep) and details_left > 0:
+        try:
+            detail = api.detail(vid)
+            details_left -= 1
+        except ApiError as e:
+            log.warning("detail %s: %s", vid, e)
+            if e.status == 429:
+                break  # out of read allowance: retry later
+        reveal = None
+        if cfg.get("reveal_apply_link"):
             try:
-                detail = api.detail(card["vacancy_id"])
-                details_left -= 1
+                reveal = api.reveal(vid)
+                reveals_left -= 1
             except ApiError as e:
-                log.warning("detail %s: %s", card["vacancy_id"], e)
-                if e.status == 429:
-                    details_left = 0  # out of read allowance -- keep the card only
-        if has_keywords(cfg):
-            ok, why = matches_keywords(card, detail if deep else None, cfg)
-            if not ok:
-                log.info("skip %s (%s)", card.get("title"), why)
-                continue
-        save_job(card, detail)
+                log.warning("reveal %s: %s", vid, e)
+                if e.status in (402, 403, 429):
+                    reveals_left = 0
         url = job_url(card)
-        company = (detail or {}).get("company") or ""
+        links = apply_links(reveal)
+        real = None
+        if cfg.get("read_real_posting", True):
+            for u in [x for x in links if x.startswith("http")][:3]:
+                real = read_job(u)
+                if real.get("description"):
+                    break
+            if not (real and real.get("description")):  # LinkedIn etc.: Hirify's copy of the original
+                try:
+                    orig = api.get(f"/vacancies/{vid}/original").get("data") or {}
+                    if orig.get("available") and orig.get("text"):
+                        real = {"url": url, "final_url": url, "source": "hirify-original", "title": None,
+                                "company": None, "location": None, "posted": None,
+                                "description": orig["text"], "error": None}
+                except ApiError as e:
+                    log.warning("original %s: %s", vid, e)
+            if real:
+                log.info("  original posting: %s", f"read via {real['source']} ({len(real['description'])} chars)"
+                         if real.get("description") else real.get("error"))
+        # ---- 3. final checks on all text (Hirify description + the employer's own posting)
+        real_text = (real or {}).get("description") or ""
+        all_text = "\n".join([(detail or {}).get("description") or "", real_text])
+        ok, why = matches_keywords(card, {"title": "", "company": "", "description": all_text} if deep else None, cfg)
+        if ok:
+            ok, why = check_text(all_text, real_text, cfg)
+        if not ok:
+            skip(card, why, state, url, links)
+            continue
+        # ---- 4. alert
+        state["seen"].append(vid)
+        from extra_sources import dedupe_key  # so the same job on another board isn't alerted twice
+        state.setdefault("seen_keys", []).append(
+            dedupe_key((detail or {}).get("company") or (reveal or {}).get("company") or "", card.get("title", "")))
+        save_job(card, detail, reveal, real)
+        company = (detail or {}).get("company") or (reveal or {}).get("company") or ""
         title = card.get("title", "New Hirify vacancy") + (f" @ {company}" if company else "")
-        log.info("NEW [%s] %s | %s | %s", card.get("_feed", ""), title, summary_line(card), url)
+        log.info("NEW [%s] %s | %s | %s%s", card.get("_feed", ""), title, summary_line(card), url,
+                 "".join(f"\n    real: {u}" for u in links))
+        web = [u for u in links if u.startswith("http")]
         notify(title, (summary_line(card) or ", ".join(card.get("skills") or [])[:200])
-               + f"\nSearch: {card.get('_feed', '')}", url, cfg)
+               + f"\nSearch: {card.get('_feed', '')}", web[0] if web else url, cfg)
+        if cfg.get("open_in_browser"):
+            to_open = ([url] if cfg.get("open_hirify_page", True) or not web else []) + web[:3]
+            for u in to_open:
+                open_url(u, cfg)
+                time.sleep(0.7)  # keep tab order: Hirify page, then the real posting
         found += 1
+        save_state(state)  # progress per job: a later error won't re-alert this one
+        log_alert({"Source": f"hirify ({card.get('_feed', '')})", "Title": card.get("title", ""), "Company": company,
+                   "Location": ", ".join([r.get("name_en") or r.get("code", "") for r in card.get("regions") or []
+                                          if isinstance(r, dict)] + list(card.get("cities") or [])) or "",
+                   "Remote": f"{', '.join(card.get('work_format') or [])} ({card.get('remote_type') or '-'})",
+                   "Salary": fmt_salary(card.get("salary")), "Seniority": "/".join(card.get("grades") or []),
+                   "Skills": ", ".join(card.get("skills") or []), "Posted": (detail or {}).get("created_at", ""),
+                   "JobURL": url, "ApplyURL": " ".join(web), "JobID": vid})
+        if cfg.get("generate_resume"):
+            queue_resume(card, detail, reveal, real, url, title, cfg)
     state["baseline_done"] = True
     save_state(state)
     return found
+
+
+# ------------------------------------------------------------------ resumes (background thread)
+_resume_q: "queue.Queue | None" = None
+_resume_off = False
+
+
+def queue_resume(card, detail, reveal, real, url, title, cfg) -> None:
+    """Hand the job to a worker thread: a resume takes a minute or two and must not delay alerts."""
+    global _resume_q
+    if _resume_off:
+        return
+    cap = int(cfg.get("max_resumes_per_day", 15))  # protects your Claude plan on busy days
+    today = datetime.now().date()
+    from resume_gen import OUT_ROOT
+    made = sum(1 for p in OUT_ROOT.glob("*/resume.json")
+               if datetime.fromtimestamp(p.stat().st_mtime).date() == today) if OUT_ROOT.exists() else 0
+    queued = _resume_q.qsize() if _resume_q is not None else 0
+    if made + queued >= cap:
+        log.info("  resume skipped: daily limit of %d reached (max_resumes_per_day)", cap)
+        return
+    from resume_gen import pick_backend
+    if pick_backend(cfg) == "none":
+        log.warning("  resume skipped: no Claude API key and no Claude Code CLI found")
+        return
+    if _resume_q is None:
+        _resume_q = queue.Queue()
+        threading.Thread(target=_resume_worker, args=(cfg,), daemon=True, name="resume").start()
+    _resume_q.put((card, detail, reveal, real, url, title))
+
+
+def _resume_worker(cfg: dict) -> None:
+    global _resume_off
+    from resume_gen import make_resume
+    while True:
+        card, detail, reveal, real, url, title = _resume_q.get()
+        try:
+            log.info("  resume: generating for %s", title)
+            pdf = make_resume(card, detail, reveal, real, cfg, url)
+            log.info("  resume ready: %s", pdf)
+            notify(f"Resume ready: {title}"[:120], pdf.name, pdf.as_uri(), cfg)
+            if cfg.get("open_resume_pdf"):
+                os.startfile(pdf)
+        except Exception as e:
+            log.exception("  resume failed for %s", title)
+            if type(e).__name__ in ("AuthenticationError", "PermissionDeniedError"):
+                _resume_off = True  # bad key: stop trying until restart
+                notify("Resume generation stopped", "Claude API key rejected - check ANTHROPIC_API_KEY.", None, cfg)
+        finally:
+            _resume_q.task_done()
+
+
+def run_extra_sources(cfg: dict, state: dict) -> int:
+    """RemoteOK, Remotive, We Work Remotely, Himalayas, Jobicy, Arbeitnow (extra_sources.py)."""
+    if not cfg.get("extra_sources_enabled", True):
+        return 0
+    from extra_sources import check_extra_sources
+    try:
+        return check_extra_sources(cfg, state, {
+            "matches_keywords": matches_keywords, "check_text": check_text, "notify": notify,
+            "open_url": open_url, "queue_resume": queue_resume, "save_state": save_state,
+            "csv_log": CSV_LOG, "csv_header": CSV_HEADER, "jobs_dir": JOBS_DIR, "skip_csv": SKIPPED_CSV,
+            "log_alert": log_alert})
+    except Exception:
+        log.exception("extra sources failed")
+        return 0
+
+
+def wait_for_resumes() -> None:
+    if _resume_q is not None:
+        _resume_q.join()
 
 
 def run_forever(api: Hirify, cfg: dict, state: dict) -> None:
@@ -454,6 +741,7 @@ def run_forever(api: Hirify, cfg: dict, state: dict) -> None:
         wait = delay
         try:
             n = check_once(api, cfg, state)
+            n += run_extra_sources(cfg, state)
             log.info("check done: %d new", n)
             failures = 0
         except ApiError as e:
@@ -469,6 +757,9 @@ def run_forever(api: Hirify, cfg: dict, state: dict) -> None:
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             failures += 1
             log.warning("network: %s", e)
+        except Exception:  # unexpected bug: log it, keep watching
+            failures += 1
+            log.exception("check failed")
         if failures:
             wait = min(delay, 60 * 2 ** min(failures, 4))  # retry sooner after network blips
         time.sleep(wait)
@@ -567,6 +858,8 @@ def main() -> None:
 
     if a.once:
         n = check_once(api, cfg, state, alert_existing=a.alert_existing)
+        n += run_extra_sources(cfg, state)
+        wait_for_resumes()
         log.info("%d new vacancies", n)
         return
 

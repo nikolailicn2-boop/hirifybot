@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{{docTitle}}} Resume</title>
+<style>
+  /* Nathaniel-inspired resume: print-first, simple structure, ATS-readable text. */
+  @page {
+    size: A4; margin: 15mm 16mm 15mm 16mm;
+    @bottom-center { content: counter(page); font-family: Arial, sans-serif; font-size: 8pt; color: #333; }
+  }
+  * { box-sizing: border-box; }
+  html { margin: 0; padding: 0; }
+  body {
+    margin: 0; padding: 0; color: #141414;
+    font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
+    font-size: 9pt; line-height: 1.21;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page { width: 100%; }
+  .header {
+    display: grid; grid-template-columns: 71% 29%;
+    background: #173b32; color: white;
+    min-height: 72pt; margin: 0 0 9pt 0;
+    padding: 0; border: none; text-align: left;
+    break-inside: avoid;
+  }
+  .header-main { padding: 11pt 9pt 8pt; min-width: 0; }
+  .header-side {
+    border-left: 1px solid rgba(255,255,255,.26);
+    padding: 15pt 10pt; align-content: center;
+    font-size: 8.7pt; line-height: 1.9;
+  }
+  .name { font-size: 18pt; font-weight: 700; line-height: 1.06; letter-spacing: .15pt; margin: 0 0 5pt; color: white; text-transform: uppercase; }
+  .role { font-size: 9pt; font-weight: 400; color: #f1f4f2; margin: 0 0 5pt; line-height: 1.25; }
+  .contact, .contact-linkedin { font-size: 8.5pt; color: #f1f4f2; line-height: 1.35; overflow-wrap: anywhere; }
+  .contact-linkedin { margin-top: 2pt; }
+  .header a { color: #fff; text-decoration: none; }
+  .header-rule { display: none; }
+  .body { padding: 0 2pt; }
+  .section { margin: 0 0 7pt; }
+  .section-title {
+    font-size: 11pt; font-weight: 700; line-height: 1.12;
+    text-transform: none; letter-spacing: 0;
+    margin: 0 0 4pt; padding: 0 0 2pt;
+    border-bottom: .75pt solid #222;
+    break-after: avoid;
+  }
+  .summary { margin: 0; font-size: 8.7pt; line-height: 1.3; }
+  /* Existing skills placeholders stay unchanged. Two-column layout matches the PDF. */
+  .skills {
+    list-style: none; padding: 0; margin: 0;
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    column-gap: 12pt; row-gap: 6pt;
+  }
+  .skills li {
+    margin: 0; padding: 0; font-size: 8.4pt; line-height: 1.24;
+    break-inside: avoid; overflow-wrap: anywhere;
+  }
+  .skills li strong, .skills li b { display: block; margin: 0 0 2pt; font-size: 8.8pt; font-weight: 700; }
+  .exp-block { margin: 0 0 6pt; break-inside: auto; }
+  .exp-row { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; line-height: 1.12; }
+  .exp-left, .exp-right { display: table-cell; padding: 0; vertical-align: baseline; }
+  .exp-left { width: 70%; }
+  .exp-right { width: 30%; text-align: right; white-space: nowrap; }
+  .exp-role-row { margin: 0; }
+  .exp-company-row { margin: 1pt 0 2pt; }
+  .exp-title { font-size: 9pt; line-height: 1.18; font-weight: 700; }
+  .exp-date { font-size: 8.5pt; line-height: 1.18; font-weight: 600; }
+  .company { font-size: 8.7pt; font-style: italic; font-weight: 400; color: #3c3c3c; }
+  .location { font-size: 8.2pt; color: #535353; }
+  .job-summary { margin: 2pt 0 3pt; font-size: 8.5pt; line-height: 1.25; }
+  .bullets { padding-left: 10pt; margin: 3pt 0 2pt; list-style: disc outside; }
+  .bullets li { margin: 0 0 2pt; padding: 0; font-size: 8.5pt; line-height: 1.24; }
+  .bullets li:last-child { margin-bottom: 0; }
+  .role-line, .environment { margin: 2pt 0; font-size: 8.3pt; }
+  .edu-block { margin: 0 0 6pt; break-inside: avoid; }
+  .edu-degree { font-size: 10pt; font-weight: 700; line-height: 1.25; color: #141414; }
+  .edu-school { margin-top: 1pt; font-size: 9.5pt; font-style: normal; font-weight: 400; line-height: 1.25; color: #141414; }
+  .edu-meta { margin-top: 1pt; font-size: 9.5pt; font-weight: 400; line-height: 1.25; color: #141414; }
+  @media screen {
+    body { max-width: 900px; padding: 28px 24px; margin: 0 auto; background: #fff; }
+  }
+  @media print {
+    body { max-width: none; padding: 0; }
+    .section-title { break-after: avoid; }
+    .exp-role-row { break-after: avoid; }
+    .exp-company-row { break-after: avoid; }
+    .bullets li { break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="doc-resume{{#justify}} justify{{/justify}}">
+<div class="page">
+  <header class="header">
+    <div class="header-main">
+      <h1 class="name">{{{name}}}</h1>
+      <div class="role">{{{title}}}</div>
+      <div class="contact">{{{contactLine}}}</div>
+      <div class="contact-linkedin">{{{linkedinOwnLine}}}</div>
+    </div>
+    <div class="header-side">
+      <div>✓ English C1</div>
+    </div>
+  </header>
+  <main class="body">
+    <section class="section section-summary">
+      <h2 class="section-title">Summary</h2>
+      <p class="summary">{{{summary}}}</p>
+    </section>
+    <section class="section section-skills">
+      <h2 class="section-title">Core Technical Skills</h2>
+      {{#hasSkills}}<ul class="skills">{{#skills}}<li>{{{.}}}</li>{{/skills}}</ul>{{/hasSkills}}
+    </section>
+    <section class="section section-experience">
+      <h2 class="section-title">Professional Experience</h2>
+      {{#experience}}
+      <div class="exp-block">
+        <div class="exp-row exp-role-row"><div class="exp-left"><div class="exp-title">{{{company}}} | {{{date}}}</div></div><div class="exp-right"></div></div>
+        <div class="exp-row exp-company-row"><div class="exp-left"><div class="company">{{{title}}}</div></div><div class="exp-right"></div></div>
+        {{{roleLineHtml}}}
+        {{#description}}<p class="job-summary">{{{description}}}</p>{{/description}}
+        {{#hasBullets}}<ul class="bullets">{{#bullets}}<li>{{{.}}}</li>{{/bullets}}</ul>{{/hasBullets}}
+      </div>
+      {{/experience}}
+    </section>
+    <section class="section section-education">
+      <h2 class="section-title">Education</h2>
+      {{#education}}
+      <div class="edu-block">
+        <div class="edu-degree">{{{degree}}}</div>
+        <div class="edu-school">{{{school}}}</div>
+        <div class="edu-meta">{{#location}}{{{location}}} | {{/location}}{{{date}}}</div>
+      </div>
+      {{/education}}
+    </section>
+  </main>
+</div>
+<script>
+  // Remove the separator colon after each skill category while preserving
+  // the existing Mustache skills data and two-column layout.
+  document.querySelectorAll('.section-skills .skills li').forEach(function (item) {
+    var heading = item.querySelector('strong, b');
+    if (heading) {
+      heading.textContent = heading.textContent.replace(/\s*:\s*$/, '');
+      var node = heading.nextSibling;
+      while (node && node.nodeType === Node.TEXT_NODE && !node.textContent.trim()) {
+        node = node.nextSibling;
+      }
+      if (node && node.nodeType === Node.TEXT_NODE) {
+        node.textContent = node.textContent.replace(/^\s*:\s*/, '');
+      }
+    } else if (item.firstChild && item.firstChild.nodeType === Node.TEXT_NODE) {
+      item.firstChild.textContent = item.firstChild.textContent.replace(/^\s*:\s*/, '');
+    }
+  });
+</script>
+</body>
+</html>
