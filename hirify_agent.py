@@ -646,9 +646,11 @@ def check_once(api: Hirify, cfg: dict, state: dict, alert_existing: bool = False
         log.info("NEW [%s] %s | %s | %s%s", card.get("_feed", ""), title, summary_line(card), url,
                  "".join(f"\n    real: {u}" for u in links))
         web = [u for u in links if u.startswith("http")]
-        notify(title, (summary_line(card) or ", ".join(card.get("skills") or [])[:200])
-               + f"\nSearch: {card.get('_feed', '')}", web[0] if web else url, cfg)
-        if cfg.get("open_in_browser"):
+        silent = cfg.get("hirify_silent")  # paused: no popup / no tabs, the job is still saved to job_alerts.csv
+        if not silent:
+            notify(title, (summary_line(card) or ", ".join(card.get("skills") or [])[:200])
+                   + f"\nSearch: {card.get('_feed', '')}", web[0] if web else url, cfg)
+        if cfg.get("open_in_browser") and not silent:
             to_open = ([url] if cfg.get("open_hirify_page", True) or not web else []) + web[:3]
             for u in to_open:
                 open_url(u, cfg)

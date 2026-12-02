@@ -308,7 +308,97 @@ def enrich_from_page(j: dict) -> None:
         j["description"] = r.get("description") or ""
 
 
-ENRICH = {"djinni": enrich_djinni, "jobgether": enrich_from_page}
+def _norm_title(t: str) -> str:
+    t = re.sub(r"\(.*?\)|\[.*?\]", " ", (t or "").lower())
+    t = re.sub(r"\b(?:remote|sr|jr)\b|[^a-z0-9+#]+", " ", t)
+    return " ".join(t.split())
+
+
+def _title_match(a: str, b: str) -> bool:
+    x, y = _norm_title(a), _norm_title(b)
+    if not x or not y:
+        return False
+    if x == y:
+        return True
+    wx, wy = set(x.split()), set(y.split())
+    return len(wx & wy) / max(len(wx | wy), 1) >= 0.8
+
+
+def _ats_slugs(company: str, homepage: str = "") -> list[str]:
+    c = re.sub(r"[,.]?\s*\b(?:inc|llc|ltd|gmbh|corp|corporation|co|company|plc|s\.?a|b\.?v|ag|limited)\b\.?",
+               "", (company or "").lower()).strip()
+    words = re.findall(r"[a-z0-9]+", c)
+    slugs = ["".join(words), "-".join(words)]
+    host = urllib.parse.urlparse(homepage or "").netloc.lower().removeprefix("www.")
+    if host:
+        slugs.append(host.split(".")[0])
+    return [s for s in dict.fromkeys(slugs) if s]
+
+
+def find_employer_url(company: str, title: str, homepage: str = "") -> str:
+    """Find the employer's own posting on public ATS job boards (Greenhouse, Lever, Ashby, Workable,
+    SmartRecruiters) by company + title. Returns "" when not found."""
+    def try_json(url):
+        try:
+            return json.loads(get(url))
+        except Exception:
+            return None
+    for s in _ats_slugs(company, homepage):
+        d = try_json(f"https://boards-api.greenhouse.io/v1/boards/{s}/jobs")
+        for p in (d or {}).get("jobs") or []:
+            if _title_match(p.get("title"), title):
+                return p.get("absolute_url") or ""
+        for api in ("api.lever.co", "api.eu.lever.co"):
+            d = try_json(f"https://{api}/v0/postings/{s}?mode=json")
+            for p in d if isinstance(d, list) else []:
+                if _title_match(p.get("text"), title):
+                    return p.get("hostedUrl") or ""
+        d = try_json(f"https://api.ashbyhq.com/posting-api/job-board/{s}")
+        for p in (d or {}).get("jobs") or []:
+            if _title_match(p.get("title"), title):
+                return p.get("jobUrl") or ""
+        d = try_json(f"https://apply.workable.com/api/v1/widget/accounts/{s}")
+        for p in (d or {}).get("jobs") or []:
+            if _title_match(p.get("title"), title):
+                return p.get("url") or p.get("shortlink") or ""
+        d = try_json(f"https://api.smartrecruiters.com/v1/companies/{s}/postings?limit=100")
+        for p in (d or {}).get("content") or []:
+            if _title_match(p.get("name"), title):
+                return f"https://jobs.smartrecruiters.com/{s}/{p.get('id')}"
+    return ""
+
+
+def enrich_remoteyeah(j: dict) -> None:
+    """RemoteYeah RSS has a short description; the job page's JobPosting JSON-LD has the full posting,
+    the countries applicants may live in, and whether it is really remote (TELECOMMUTE).
+    (The employer link sits behind RemoteYeah's "Apply now" form, so it is not read.)"""
+    from real_job import _jsonld_objects, fetch
+    _, page = fetch(j["url"])
+    for o in _jsonld_objects(page):
+        if o.get("@type") != "JobPosting":
+            continue
+        j["company"] = j["company"] or ((o.get("hiringOrganization") or {}).get("name") or "")
+        reqs = o.get("applicantLocationRequirements") or []
+        locs = []
+        for r in reqs if isinstance(reqs, list) else [reqs]:
+            if isinstance(r, dict):
+                a = r.get("address") or {}
+                locs += [str(a[k]) for k in ("addressRegion", "addressCountry") if isinstance(a, dict) and a.get(k)]
+                if r.get("name"):
+                    locs.append(str(r["name"]))
+        if locs:
+            j["locations"] = list(dict.fromkeys(locs))
+        jlt = o.get("jobLocationType")
+        if jlt:
+            j["remote"] = "TELECOMMUTE" in (jlt if isinstance(jlt, list) else [jlt])
+        full = html_to_text(o.get("description") or "")
+        if len(full) > len(j["description"] or ""):
+            j["description"] = full
+        j["homepage"] = (o.get("hiringOrganization") or {}).get("sameAs") or ""
+        return
+
+
+ENRICH = {"djinni": enrich_djinni, "jobgether": enrich_from_page, "remoteyeah": enrich_remoteyeah}
 
 FETCHERS = {"remoteok": fetch_remoteok, "remotive": fetch_remotive, "wwr": fetch_wwr,
             "himalayas": fetch_himalayas, "jobicy": fetch_jobicy, "arbeitnow": fetch_arbeitnow,
@@ -416,6 +506,9 @@ def _process(j: dict, cfg: dict, state: dict, keys: set, hooks: dict) -> int:
     m = TITLE_GEO.search(j["title"])
     if m and not OPEN.search(j["title"]):
         return _skip(j, f"title limited to {m.group(0)}", hooks)
+    if cfg.get("exclude_hybrid", True) and re.search(r"\b(?:hybrid|on-?site|in-?office)\b(?!\s+(?:cloud|app|mobile|search))",
+                                                     j["title"], re.I):
+        return _skip(j, "hybrid/onsite in title", hooks)
     from job_rules import LANGUAGES
     for lang, names in LANGUAGES.items():
         if any(re.search(r"(?<![\w])" + re.escape(n) + r"(?![\w])", j["title"], re.I) for n in names if n.isascii()) \
@@ -447,6 +540,11 @@ def _process(j: dict, cfg: dict, state: dict, keys: set, hooks: dict) -> int:
     real = {"url": j["url"], "final_url": j["url"], "source": j["source"], "title": j["title"],
             "company": j["company"], "location": ", ".join(j["locations"]) or "Remote", "posted": j["posted"],
             "description": j["description"], "error": None}
+    if j["source"] == "remoteyeah" and "remoteyeah.com" in (j["apply_url"] or "remoteyeah.com"):
+        try:  # employer link is behind RemoteYeah's Apply form: look the job up on public ATS boards instead
+            j["apply_url"] = find_employer_url(j["company"], j["title"], j.get("homepage") or "") or j["apply_url"]
+        except Exception as e:
+            log.warning("employer lookup %s: %s", j["id"], e)
     board_host = urllib.parse.urlparse(j["url"]).netloc
     if j["apply_url"] and urllib.parse.urlparse(j["apply_url"]).netloc not in ("", board_host):
         ext = read_job(j["apply_url"])

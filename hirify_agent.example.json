@@ -101,6 +101,8 @@
     "allow_unknown": true
   },
   "vacancy_languages": [],
+  "hirify_silent": false,
+  "exclude_hybrid": true,
   "exclude_travel": true,
   "exclude_domains": ["mercor"],
   "allowed_languages": [

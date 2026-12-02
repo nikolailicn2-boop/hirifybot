@@ -174,6 +174,29 @@ NO_TRAVEL = re.compile(r"\b(?:no|without|not\s+required\s+to|zero|minimal)\s+(?:
                        r"|\b(?:retreats?|offsites?|off-sites?|meet-?ups?|team\s+gatherings?)\b", re.I)
 
 
+HYBRID = re.compile(
+    r"\bhybrid\s+(?:role|position|work(?:ing)?|model|schedule|set-?up|arrangement|policy|job|opportunity|"
+    r"environment|basis|format|mode|from)\b"
+    r"|\b(?:role|position|job|this|it)\s+is\s+(?:a\s+)?(?:fully\s+)?hybrid\b|\(hybrid\)|\bhybrid\s*[-–:|]\s*[A-Z]"
+    r"|\b(?:location|work\s*(?:type|mode|format|model)|workplace(?:\s+type)?)\s*:\s*(?:hybrid|on-?site|in-?office)\b"
+    r"|\b(?:\d|one|two|three|four)(?:\s*(?:-|to|or)\s*(?:\d|two|three|four))?\s*(?:days?|x)\s*(?:a|per|/)\s*week\s+"
+    r"(?:in|at|from|on)\s+(?:the|our|an?)\s+(?:\w+\s+)?office\b"
+    r"|\b(?:\d|one|two|three|four)(?:\s*(?:-|to|or)\s*(?:\d|two|three|four))?\s*(?:days?|x)\s*(?:a|per|/)\s*week\s+"
+    r"(?:on-?site|in-?office|in[- ]person)\b"
+    r"|\b(?:on-?site|in-?office|in[- ]person|in\s+the\s+office)\s+(?:\w+\s+){0,2}(?:\d|one|two|three|four)"
+    r"(?:\s*(?:-|to|or)\s*(?:\d|two|three|four))?\s*days?\b", re.I)
+REMOTE_OK = re.compile(r"\b(?:remote\s*(?:or|/)\s*hybrid|hybrid\s*(?:or|/)\s*remote|fully\s+remote|100%\s+remote|"
+                       r"not\s+(?:a\s+)?hybrid|no\s+office|remote[- ]first|optional)\b", re.I)
+
+
+def hybrid_ok(text: str) -> tuple[bool, str]:
+    """Reject hybrid / part-time-in-office postings (hybrid cloud/app/search etc. are fine)."""
+    for s in sentences(text):
+        if HYBRID.search(s) and not REMOTE_OK.search(s):
+            return False, f"hybrid/office: \"{s.strip()[:120]}\""
+    return True, ""
+
+
 def travel_ok(text: str) -> tuple[bool, str]:
     """Reject postings that require business travel (company retreats/meetups are fine)."""
     for s in sentences(text):
@@ -190,6 +213,10 @@ def check_text(text: str, real_text: str, cfg: dict) -> tuple[bool, str]:
     ok, why = languages_ok(text, cfg.get("allowed_languages") or ["english"])
     if not ok:
         return ok, why
+    if cfg.get("exclude_hybrid", True):
+        ok, why = hybrid_ok(text)
+        if not ok:
+            return ok, why
     if cfg.get("exclude_travel", True):
         ok, why = travel_ok(text)
         if not ok:
